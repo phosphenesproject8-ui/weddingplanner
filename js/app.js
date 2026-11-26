@@ -1,9 +1,9 @@
-import { createStore, isCloud } from "./store.js?v=20261118b";
-import { allowedEmails } from "./config.js?v=20261118b";
-import { icon, ICON_NAMES } from "./icons.js?v=20261118b";
-import { startCover, setBoard, mountBoard, replayBoard, pixelatePhoto, pixelFace, pixelHeart, petBurst, pixelCats } from "./pixel.js?v=20261118b";
+import { createStore, isCloud } from "./store.js?v=20261126";
+import { allowedEmails } from "./config.js?v=20261126";
+import { icon, ICON_NAMES } from "./icons.js?v=20261126";
+import { startCover, setBoard, mountBoard, replayBoard, pixelatePhoto, pixelFace, pixelHeart, petBurst, pixelCats } from "./pixel.js?v=20261126";
 
-const COLS = ["config", "public", "guests", "budget", "tasks", "seserahan", "mahar", "vendors", "rundown", "rsvp", "timeline", "tabungan", "wishlist", "kegiatan", "amplop", "klaim"];
+const COLS = ["config", "public", "guests", "budget", "tasks", "seserahan", "mahar", "vendors", "rundown", "rsvp", "timeline", "tabungan", "wishlist", "kegiatan", "amplop", "klaim", "moodboard"];
 const DATA_COLS = COLS; // yang ikut backup
 const S = { data: Object.fromEntries(COLS.map((c) => [c, []])), loaded: new Set(), ui: {} };
 let store, unsubs = [];
@@ -1036,7 +1036,15 @@ const MOOD_PAGES = [
     [14, "Makeup & kerudung resepsi", "Sedikit lebih bold dari akad"], [15, "Busana orang tua", "Dusty pink & champagne gold"]]]
 ];
 const pad2 = (n) => String(n).padStart(2, "0");
+const mbName = (e) => { e = String(e || "").toLowerCase(); if (!e || e === "mode-lokal") return "kamu"; if (e.startsWith("vadit")) return "Vaditya"; if (e.startsWith("fatih")) return "Firda"; return e.split("@")[0]; };
+const mbWhen = (iso) => { const d = new Date(iso || ""); return isNaN(d) ? "" : d.toLocaleDateString("id-ID", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(".", ":"); };
+function moodSavesCard() {
+  const list = [...S.data.moodboard].sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
+  return `<div class="card mb-card"><div class="mb-head"><div><h3>${icon("palette", 18)} Moodboard interaktif</h3><p>Ganti warna kain, bunga, dan busana di ilustrasi gate, hall, jalan bunga, pergola, dan pelaminan. Simpan tiap percobaan dengan nama, nanti kalian berdua bisa membuka dan membandingkannya.</p></div><a class="btn" href="moodboard.html">Buka moodboard</a></div>
+  ${list.length ? `<div class="mb-saves">${list.map((d) => `<a class="mb-save" href="moodboard.html?buka=${encodeURIComponent(d.id)}"><span class="pd">${(Array.isArray(d.palet) ? d.palet : []).slice(0, 6).map((c) => `<i style="background:${esc(c)}"></i>`).join("")}</span><span class="mb-t"><b>${esc(d.nama || "Tanpa nama")}</b><small>${esc(mbName(d.updatedBy || d.dibuatOleh))} · ${esc(mbWhen(d.updatedAt))}</small></span></a>`).join("")}</div>` : `<p class="mb-empty">Belum ada simpanan. Buka moodboard, atur warnanya, lalu klik “Simpan baru”.</p>`}</div>`;
+}
 PAGES.moodboard = () => `<div class="page-head"><div><h1 class="page-title"><span class="cap">M</span>oodboard</h1><p class="page-sub">Kehangatan pendopo Jawa bertemu kemewahan klasik: velvet marun, dahlia dan mawar marun–pink, anemone putih, aksen hijau lime, dan amaranthus menjuntai dari gerbang sampai pelaminan.</p></div></div>
+  ${moodSavesCard()}
   <div class="tags" style="margin-bottom:6px">${["Pendopo Jawa", "Velvet Marun", "Klasik Romantis", "Cahaya Hangat", "Amaranthus Menjuntai", "Bunga Tropis"].map((t) => `<span class="pill red">${esc(t)}</span>`).join("")}</div>
   <h2 class="section-title">${icon("camera", 20)} Foto prewedding</h2>
   <div class="photo-strip">${[1, 2, 3, 4].map((i) => `<button type="button" style="border:0;padding:0;background:none;cursor:zoom-in" data-act="viewImg" data-src="img/foto-${i}.jpg" data-cap="Foto prewedding ${i}"><img src="img/foto-${i}.jpg" alt="Foto prewedding ${i}" loading="lazy"></button>`).join("")}</div>
